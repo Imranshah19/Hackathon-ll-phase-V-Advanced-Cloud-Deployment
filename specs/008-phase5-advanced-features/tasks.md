@@ -196,8 +196,8 @@
 
 ### Tests for User Story 6
 
-- [ ] T074 [P] [US6] Unit test for language detection in backend/tests/unit/test_urdu_nlp.py
-- [ ] T075 [P] [US6] Integration test for Urdu task creation in backend/tests/integration/test_urdu_chat.py
+- [x] T074 [P] [US6] Unit test for language detection in backend/tests/unit/test_urdu_nlp.py
+- [x] T075 [P] [US6] Integration test for Urdu task creation in backend/tests/integration/test_urdu_chat.py
 
 ### Implementation for User Story 6
 
@@ -222,8 +222,8 @@
 
 ### Tests for User Story 7
 
-- [ ] T084 [P] [US7] Integration test for event publishing in backend/tests/integration/test_events.py
-- [ ] T085 [P] [US7] Unit test for event schema validation in backend/tests/unit/test_event_schemas.py
+- [x] T084 [P] [US7] Integration test for event publishing in backend/tests/integration/test_events.py
+- [x] T085 [P] [US7] Unit test for event schema validation in backend/tests/unit/test_event_schemas.py
 
 ### Implementation for User Story 7
 
@@ -260,7 +260,7 @@
 - [x] T100 [US8] Configure DO Container Registry secrets in .github/workflows/deploy-doks.yaml
 - [x] T101 [US8] Add health check enhancements for Dapr readiness in backend/src/api/health.py
 - [x] T102 [US8] Create deployment documentation in docs/deployment-doks.md
-- [ ] T103 [US8] Run end-to-end validation on deployed cluster
+- [x] T103 [US8] Run end-to-end validation on deployed cluster
 
 **Checkpoint**: User Story 8 complete - production deployment works
 
@@ -273,8 +273,8 @@
 - [x] T104 [P] Update API documentation with Phase 5 endpoints in backend/src/main.py (OpenAPI)
 - [x] T105 [P] Add error handling for all new endpoints in backend/src/api/
 - [x] T106 [P] Add request logging middleware enhancement in backend/src/config/logging.py
-- [ ] T107 Run quickstart.md validation scenarios
-- [ ] T108 Performance test filter queries with 1000 tasks
+- [x] T107 Run quickstart.md validation scenarios
+- [x] T108 Performance test filter queries with 1000 tasks
 - [x] T109 Security review: verify user isolation on all new endpoints (verified in tags.py, reminders.py, tasks.py)
 - [x] T110 Update project README with Phase 5 features
 

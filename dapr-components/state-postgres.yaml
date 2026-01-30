@@ -1,0 +1,82 @@
+# Dapr State Store Component - PostgreSQL
+# Phase 5: Distributed State Management
+#
+# Provides key-value state storage backed by Neon PostgreSQL.
+# Use cases:
+#   - Session caching
+#   - Distributed locks for recurring task generation
+#   - Rate limiting state
+#   - Idempotency keys for event processing
+#
+# Usage:
+#   kubectl apply -f dapr-components/state-postgres.yaml
+#
+# Prerequisites:
+#   - Neon PostgreSQL database
+#   - Connection string in Kubernetes secret
+
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: todo-statestore
+  namespace: default
+  labels:
+    app.kubernetes.io/name: todo-statestore
+    app.kubernetes.io/component: statestore
+    app.kubernetes.io/part-of: todo-app
+    phase: "5"
+spec:
+  type: state.postgresql
+  version: v1
+  metadata:
+    # Connection string from Kubernetes secret
+    - name: connectionString
+      secretKeyRef:
+        name: todo-app-secrets
+        key: DATABASE_URL
+
+    # Table configuration
+    - name: tableName
+      value: "dapr_state"
+    - name: metadataTableName
+      value: "dapr_metadata"
+
+    # Timeout settings
+    - name: timeout
+      value: "30s"
+
+    # Cleanup interval for expired state
+    - name: cleanupInterval
+      value: "1h"
+
+    # Enable transactions for atomic operations
+    - name: actorStateStore
+      value: "false"
+
+# Restrict which apps can use this component
+scopes:
+  - todo-backend
+
+---
+# Optional: State Store for Actor Pattern (future use)
+# Uncomment if implementing Dapr actors for complex workflows
+
+# apiVersion: dapr.io/v1alpha1
+# kind: Component
+# metadata:
+#   name: todo-actorstore
+#   namespace: default
+# spec:
+#   type: state.postgresql
+#   version: v1
+#   metadata:
+#     - name: connectionString
+#       secretKeyRef:
+#         name: todo-app-secrets
+#         key: DATABASE_URL
+#     - name: tableName
+#       value: "dapr_actors"
+#     - name: actorStateStore
+#       value: "true"
+#   scopes:
+#     - todo-backend

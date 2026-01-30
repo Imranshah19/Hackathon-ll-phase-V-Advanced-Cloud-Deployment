@@ -1,0 +1,117 @@
+# Dapr Pub/Sub Component - Apache Kafka
+# Phase 5: Event-Driven Architecture (US7)
+#
+# Publishes task lifecycle events to Kafka for async processing.
+# Events: todo.task.created, todo.task.updated, todo.task.completed, todo.task.deleted
+#
+# Usage:
+#   kubectl apply -f dapr-components/pubsub-kafka.yaml
+#
+# Prerequisites:
+#   - Kafka cluster running (k8s/kafka-cluster.yaml or managed Kafka)
+#   - Dapr installed in cluster (dapr init -k)
+
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: todo-pubsub
+  namespace: default
+  labels:
+    app.kubernetes.io/name: todo-pubsub
+    app.kubernetes.io/component: pubsub
+    app.kubernetes.io/part-of: todo-app
+    phase: "5"
+spec:
+  type: pubsub.kafka
+  version: v1
+  metadata:
+    # Kafka broker connection
+    - name: brokers
+      value: "kafka.kafka.svc.cluster.local:9092"
+
+    # Consumer configuration
+    - name: consumerGroup
+      value: "todo-app-consumer"
+    - name: initialOffset
+      value: "oldest"  # Don't miss any messages
+
+    # Authentication (set to "none" for dev, "sasl" for production)
+    - name: authType
+      value: "none"
+
+    # SASL credentials (uncomment for production with auth)
+    # - name: saslUsername
+    #   secretKeyRef:
+    #     name: kafka-secrets
+    #     key: username
+    # - name: saslPassword
+    #   secretKeyRef:
+    #     name: kafka-secrets
+    #     key: password
+    # - name: saslMechanism
+    #   value: "PLAIN"
+
+    # TLS configuration (uncomment for production)
+    # - name: tls
+    #   value: "true"
+    # - name: tlsSkipVerify
+    #   value: "false"
+
+    # Message configuration
+    - name: maxMessageBytes
+      value: "1048576"  # 1MB max message size
+    - name: consumeRetryInterval
+      value: "100ms"
+
+    # Kafka version compatibility
+    - name: version
+      value: "2.6.0"
+
+    # Retry configuration
+    - name: retryBackoff
+      value: "100ms"
+    - name: maxRetry
+      value: "3"
+
+# Restrict which apps can use this component
+scopes:
+  - todo-backend
+
+---
+# Dapr Subscription - Task Events
+# Routes incoming events to the backend handler endpoint
+
+apiVersion: dapr.io/v2alpha1
+kind: Subscription
+metadata:
+  name: task-events-subscription
+  namespace: default
+  labels:
+    app.kubernetes.io/name: task-events-subscription
+    app.kubernetes.io/component: subscription
+    app.kubernetes.io/part-of: todo-app
+spec:
+  pubsubname: todo-pubsub
+  topic: task-events
+  routes:
+    # Route all events to the handler endpoint
+    default: /api/events/task
+
+    # Optional: Route by event type (uncomment if needed)
+    # rules:
+    #   - match: event.type == "todo.task.created"
+    #     path: /api/events/task/created
+    #   - match: event.type == "todo.task.completed"
+    #     path: /api/events/task/completed
+
+  # Dead letter topic for failed processing (optional)
+  deadLetterTopic: task-events-dlq
+
+  # Bulk subscribe for better performance (optional)
+  bulkSubscribe:
+    enabled: false
+    maxMessagesCount: 100
+    maxAwaitDurationMs: 1000
+
+scopes:
+  - todo-backend

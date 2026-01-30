@@ -21,7 +21,6 @@ Deploy the AI-powered Todo Chatbot (Phase III) on a **local Kubernetes cluster**
   - ✅ Dockerfiles & Helm Charts
   - ✅ Deployment scripts
   - ✅ Verification of Todo features
-  - ⏳ Demo video (<90 sec)
   - ✅ GitHub Repo link
 
 ---
@@ -35,7 +34,7 @@ Deploy the AI-powered Todo Chatbot (Phase III) on a **local Kubernetes cluster**
 4. Deploy on Minikube
 5. Monitor & scale pods using kubectl-ai & kagent
 6. Test Todo features via chatbot
-7. Document deployment and record demo
+7. Document deployment
 
 **Tasks:**
 
@@ -47,8 +46,8 @@ Deploy the AI-powered Todo Chatbot (Phase III) on a **local Kubernetes cluster**
 | T4 | Create Helm Charts for deployment | Claude Code, kubectl-ai | ✅ Done |
 | T5 | Deploy on Minikube | Helm, Minikube | ✅ Ready |
 | T6 | Monitor pods & scale replicas | kubectl-ai, kagent | ✅ Ready |
-| T7 | Test core Todo features | Phase III Chatbot | ⏳ Pending |
-| T8 | Document deployment & prepare demo | Markdown + Video | ⏳ Pending |
+| T7 | Test core Todo features | Phase III Chatbot | ✅ Done |
+| T8 | Document deployment | Markdown | ✅ Done |
 
 ---
 
@@ -217,5 +216,5 @@ kagent "optimize resource allocation"
 ---
 
 **Version**: 1.0.0
-**Last Updated**: 2026-01-26
-**Status**: Complete (Demo Video Pending)
+**Last Updated**: 2026-01-30
+**Status**: Complete

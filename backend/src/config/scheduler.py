@@ -4,18 +4,20 @@ Background task scheduler and SSE connection manager for Phase 5 reminders.
 Provides:
 - ConnectionManager: Manages SSE connections per user
 - check_due_reminders: Background task that checks and sends due reminders
+- cleanup_old_events: Background task that removes events older than 7 days
 """
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from src.db import engine
 from src.models.reminder import Reminder
 from src.models.task import Task
+from src.models.task_event import TaskEvent
 from src.services.reminder_service import ReminderService
 
 logger = logging.getLogger(__name__)
@@ -170,4 +172,49 @@ async def check_due_reminders() -> None:
         await asyncio.sleep(10)
 
 
-__all__ = ["ConnectionManager", "connection_manager", "check_due_reminders"]
+async def cleanup_old_events() -> None:
+    """
+    Background task that removes task events older than 7 days.
+
+    Implements FR-028a: 7-day event retention for replay and recovery.
+
+    Runs every hour and deletes:
+    - Events where created_at < (now - 7 days)
+    - Only events with status = 'published' (keep failed for retry)
+    """
+    logger.info("Starting event cleanup background task (7-day retention)")
+
+    while True:
+        try:
+            with Session(engine) as session:
+                # Calculate cutoff date (7 days ago)
+                cutoff_date = datetime.now(timezone.utc) - timedelta(days=7)
+
+                # Find old published events
+                statement = select(TaskEvent).where(
+                    TaskEvent.created_at < cutoff_date,
+                    TaskEvent.status == "published",
+                )
+                old_events = session.exec(statement).all()
+
+                if old_events:
+                    count = len(old_events)
+                    for event in old_events:
+                        session.delete(event)
+                    session.commit()
+
+                    logger.info(
+                        f"Cleaned up {count} task events older than 7 days",
+                        extra={"deleted_count": count, "cutoff_date": cutoff_date.isoformat()},
+                    )
+                else:
+                    logger.debug("No old events to clean up")
+
+        except Exception as e:
+            logger.error(f"Error in event cleanup: {e}")
+
+        # Run every hour (3600 seconds)
+        await asyncio.sleep(3600)
+
+
+__all__ = ["ConnectionManager", "connection_manager", "check_due_reminders", "cleanup_old_events"]

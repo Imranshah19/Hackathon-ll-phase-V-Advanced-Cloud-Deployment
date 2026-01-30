@@ -49,15 +49,18 @@ async def lifespan(app: FastAPI):
     create_db_and_tables()
 
     # Start background reminder checker (Phase 5)
-    from src.config.scheduler import check_due_reminders
+    from src.config.scheduler import check_due_reminders, cleanup_old_events
     reminder_task = asyncio.create_task(check_due_reminders())
+    cleanup_task = asyncio.create_task(cleanup_old_events())
 
     yield
 
     # Shutdown - cancel background tasks
     reminder_task.cancel()
+    cleanup_task.cancel()
     try:
         await reminder_task
+        await cleanup_task
     except asyncio.CancelledError:
         pass
 
@@ -115,6 +118,7 @@ AI Full-Stack Scaffold Engine - Todo Backend
             {"name": "Tasks", "description": "Task CRUD with priority, due dates, tags, and recurrence"},
             {"name": "Tags", "description": "Tag management for task categorization"},
             {"name": "Reminders", "description": "Task reminders with SSE notifications"},
+            {"name": "Events", "description": "Dapr pub/sub event handlers for task lifecycle"},
             {"name": "Chat", "description": "AI-powered natural language task management"},
             {"name": "Conversations", "description": "Chat conversation history management"},
         ],
@@ -202,6 +206,10 @@ AI Full-Stack Scaffold Engine - Todo Backend
     # Phase 5: Reminders endpoint
     from src.api.reminders import router as reminders_router
     app.include_router(reminders_router, prefix="/api/reminders", tags=["Reminders"])
+
+    # Phase 5: Events endpoint (Dapr pub/sub handler)
+    from src.api.events import router as events_router
+    app.include_router(events_router, prefix="/api/events", tags=["Events"])
 
     return app
 

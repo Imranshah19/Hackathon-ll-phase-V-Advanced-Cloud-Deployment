@@ -22,8 +22,8 @@ Follow-up TODOs: none
 **Project**: AI-Powered Todo Chatbot
 **Mode**: Spec-Driven Development (SDD)
 **Tech Modes**: CLI + Web + AI Chat + Cloud-Native
-**Phases**: 1 → 2 → 3 → 4
-**Goal**: Build Todo App starting from console, evolve to AI-powered Chatbot, deploy to Kubernetes
+**Phases**: 1 → 2 → 3 → 4 → 5
+**Goal**: Build Todo App starting from console, evolve to AI-powered Chatbot, deploy to Kubernetes, add advanced features
 
 ---
 
@@ -170,6 +170,65 @@ User Browser → Ingress (todo.local)
 - Only packaging and deployment changes; no business logic modifications
 - All containers are stateless; state persists in external Neon PostgreSQL
 - AI-Ops layer provides natural language interface for kubectl commands
+
+---
+
+### Phase 5: Advanced Features (Event-Driven + Bilingual + Cloud Deployment)
+
+**Objective**: Evolve the application with enterprise-grade features: event-driven architecture via Kafka/Dapr, advanced task management (priorities, tags, recurring tasks, reminders), bilingual chatbot (English/Urdu), and production cloud deployment to DigitalOcean Kubernetes.
+
+| Deliverable | Description |
+|-------------|-------------|
+| Priority System | 5-level task priority (Critical, High, Medium, Low, None) |
+| Tags & Filtering | Custom tags with colors, advanced filtering and sorting |
+| Recurring Tasks | Daily, weekly, monthly, yearly, and custom recurrence patterns |
+| Task Reminders | Web-based notifications via Server-Sent Events (SSE) |
+| Urdu Chatbot | Bilingual support with RTL text rendering |
+| Event Publishing | Kafka/Dapr integration for task lifecycle events |
+| Cloud Deployment | DigitalOcean Kubernetes (DOKS) with Helm and CI/CD |
+
+**Core Motivation**:
+- Enable enterprise task management with priorities and organization
+- Support bilingual users (English/Urdu) for accessibility
+- Implement event-driven architecture for scalability and integration
+- Production-ready cloud deployment with observability
+
+**Architecture**:
+```text
+User Browser → Ingress (DOKS)
+    → Frontend Service → Frontend Pods (Next.js + RTL Support)
+    → Backend Service → Backend Pods (FastAPI + Urdu NLP)
+        → Neon PostgreSQL (External)
+        → Kafka (via Dapr) → Event Consumers
+```
+
+**Execution Flow**:
+```text
+1. User interacts in English or Urdu
+2. Language detection identifies input language
+3. Urdu patterns or AI interprets command
+4. Task operation executes (with priority, tags, recurrence)
+5. Event published to Kafka via Dapr
+6. Response returned in detected language
+7. Reminders delivered via SSE at scheduled time
+```
+
+**Key Components**:
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| Priority | 5-level enum | Task importance ranking |
+| Tags | Many-to-many | Flexible categorization |
+| Recurrence | RRULE-like | Automatic task regeneration |
+| Reminders | APScheduler + SSE | Time-based notifications |
+| Urdu NLP | Unicode detection | Bilingual command parsing |
+| Events | Dapr + Kafka | Async event publishing |
+| Observability | Prometheus + JSON logs | Monitoring and debugging |
+
+**Critical Notes**:
+- Phase 5 builds upon Phase 4 Kubernetes deployment
+- Urdu support uses Unicode script detection (no external translation API)
+- Event publishing is eventual consistency (task ops succeed even if events fail)
+- Reminders are web-only (no mobile push notifications)
 
 ---
 
@@ -340,6 +399,20 @@ AI features MUST NOT block core functionality when unavailable.
 | Secret Management | Kubernetes Secrets | Encrypted at rest |
 | Configuration | ConfigMaps | Environment configuration |
 
+### Phase 5 Advanced Features Stack
+
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| Event Broker | Apache Kafka | Message streaming |
+| Event Abstraction | Dapr | Pub/sub and service invocation |
+| Background Jobs | APScheduler | Reminder scheduling |
+| SSE | FastAPI StreamingResponse | Real-time notifications |
+| Language Detection | Unicode analysis | Urdu/English detection |
+| Cloud Provider | DigitalOcean Kubernetes | Production deployment |
+| CI/CD | GitHub Actions | Automated deployment pipeline |
+| Metrics | Prometheus | Application metrics |
+| Logging | JSON structured logs | Observability |
+
 ### Project Structure
 
 ```text
@@ -501,4 +574,4 @@ The dataset is normalized into three tables/files for clean separation of concer
 }
 ```
 
-**Version**: 3.0.0 | **Ratified**: 2026-01-12 | **Last Amended**: 2026-01-21
+**Version**: 4.0.0 | **Ratified**: 2026-01-12 | **Last Amended**: 2026-01-30
